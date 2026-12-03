@@ -1,0 +1,2 @@
+[functions.arc-sync]
+verify_jwt = false

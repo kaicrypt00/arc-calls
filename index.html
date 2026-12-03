@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="shortcut icon" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <link rel="preload" as="image" href="/arc-symbol.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://arc-calls.vercel.app" />
+    <meta name="description" content="Arc Calls — The decentralized prediction protocol native to Arc. Call what happens next." />
+    <meta property="og:url" content="https://arc-calls.vercel.app" />
+    <meta property="og:title" content="Arc Calls — Decentralized Prediction Protocol" />
+    <meta property="og:description" content="The decentralized prediction protocol native to Arc. Predict onchain events and earn with native USDC." />
+    <meta property="og:image" content="https://arc-calls.vercel.app/arc-logo-full.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Arc Calls — Decentralized Prediction Protocol" />
+    <meta name="twitter:description" content="The decentralized prediction protocol native to Arc. Predict onchain events and earn with native USDC." />
+    <meta name="twitter:image" content="https://arc-calls.vercel.app/arc-logo-full.png" />
+    <title>Arc Calls | Decentralized Prediction Protocol</title>
+
+    <!-- Phase 1: Branded CSS pre-loader — matches AppLoader seamlessly before React mounts -->
+    <style>
+      #arc-preloader {
+        position: fixed;
+        inset: 0;
+        z-index: 999999;
+        background: #020617;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+        transition: opacity 0.25s ease;
+      }
+      #arc-preloader.fade {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .apl-glow {
+        position: absolute;
+        width: 480px;
+        height: 480px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(56,189,248,0.14) 0%, rgba(14,165,233,0.03) 50%, transparent 70%);
+        pointer-events: none;
+      }
+      .apl-rings {
+        position: relative;
+        width: 104px;
+        height: 104px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 32px;
+      }
+      .apl-ring-outer {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 104px;
+        height: 104px;
+        box-sizing: border-box;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        border-top-color: rgba(56,189,248,0.85);
+        border-right-color: rgba(56,189,248,0.25);
+        animation: apl-spin 1.2s linear infinite;
+      }
+      .apl-ring-inner {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 78px;
+        height: 78px;
+        box-sizing: border-box;
+        border-radius: 50%;
+        border: 1.5px solid transparent;
+        border-top-color: rgba(125,211,252,0.5);
+        border-left-color: rgba(125,211,252,0.15);
+        animation: apl-spin 1.8s linear infinite reverse;
+      }
+      .apl-badge {
+        position: relative;
+        z-index: 1;
+        width: 52px;
+        height: 52px;
+        box-sizing: border-box;
+        border-radius: 50%;
+        background: rgba(6,18,38,0.92);
+        border: 1px solid rgba(56,189,248,0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 24px rgba(56,189,248,0.25);
+      }
+      .apl-badge img {
+        width: 28px;
+        height: 28px;
+        object-fit: contain;
+        display: block;
+        transform: translateY(-1px);
+      }
+      .apl-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #f8fafc;
+        letter-spacing: -0.3px;
+        margin-bottom: 6px;
+        position: relative;
+      }
+      .apl-sub {
+        font-size: 13px;
+        color: #94a3b8;
+        margin-bottom: 22px;
+        letter-spacing: 0.01em;
+        position: relative;
+      }
+      .apl-status {
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        font-weight: 600;
+        color: rgba(56,189,248,0.9);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        position: relative;
+      }
+      @keyframes apl-spin {
+        to { transform: rotate(360deg); }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Phase 1: Branded pre-loader visible before React JS even parses -->
+    <div id="arc-preloader">
+      <div class="apl-glow"></div>
+      <div class="apl-rings">
+        <div class="apl-ring-outer"></div>
+        <div class="apl-ring-inner"></div>
+        <div class="apl-badge">
+          <img src="/arc-symbol.png" alt="Arc Calls" />
+        </div>
+      </div>
+      <div class="apl-title">Arc Calls</div>
+      <div class="apl-sub">Onchain Prediction Platform</div>
+      <div class="apl-status">LOADING — INITIALIZING ARENA</div>
+    </div>
+
+    <div id="root"></div>
+
+    <!-- Phase 2: Fire Supabase REST fetches immediately — in parallel with JS bundle download.
+         Results stored in window.__prefetch__ so DataPrefetchContext can consume them
+         instead of firing duplicate requests after React mounts. -->
+    <script>
+      (function () {
+        // Hand off seamlessly to React's AppLoader once root mounts (next frame avoids ring ghosting)
+        var dismissPreloader = function (immediate) {
+          var el = document.getElementById('arc-preloader')
+          if (!el) return
+          if (immediate) {
+            if (el.parentNode) el.parentNode.removeChild(el)
+            return
+          }
+          el.classList.add('fade')
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el) }, 280)
+        }
+        var rootEl = document.getElementById('root')
+        if (rootEl) {
+          var observer = new MutationObserver(function () {
+            if (rootEl.children.length > 0) {
+              requestAnimationFrame(function () { dismissPreloader(true) })
+              observer.disconnect()
+            }
+          })
+          observer.observe(rootEl, { childList: true })
+          // Safety fallback in case mount stalls
+          setTimeout(function () { dismissPreloader(false) }, 8000)
+        }
+
+        var url = '%VITE_SUPABASE_URL%'
+        var key = '%VITE_SUPABASE_ANON_KEY%'
+        if (!url || !key || url.startsWith('%')) return // dev fallback — env not injected
+
+        var headers = { 'apikey': key, 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' }
+
+        var pPredictions = fetch(
+          url + '/rest/v1/predictions_display?select=*&status=neq.deleted&order=deadline.asc',
+          { headers: headers }
+        ).then(function (r) { return r.ok ? r.json() : [] }).catch(function () { return [] })
+
+        var pLeaderboard = fetch(
+          url + '/rest/v1/leaderboard?select=*&order=total_pnl.desc&limit=1000',
+          { headers: headers }
+        ).then(function (r) { return r.ok ? r.json() : [] }).catch(function () { return [] })
+
+        // Store the in-flight promises so DataPrefetchContext can await them
+        window.__prefetch__ = {
+          predictions: pPredictions,
+          leaderboard: pLeaderboard,
+        }
+      })()
+    </script>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

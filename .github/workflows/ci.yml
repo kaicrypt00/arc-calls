@@ -1,0 +1,48 @@
+name: Arc Calls — CI Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install frontend dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      - name: Lint check (oxlint --type-aware)
+        run: npx oxlint --type-aware src
+
+      - name: Production Vite build
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+          VITE_WALLETCONNECT_PROJECT_ID: ci-placeholder-wc-id
+          VITE_BETTING_POOL_ADDRESS: 0xd4353211Ae6A3056DF26AEaB6b65A2A0Ef8D8530
+          VITE_PROFILE_REGISTRY_ADDRESS: 0xBc199573Bfaea3c3Ee55c55B090C518ed82385Ce
+          VITE_ACHIEVEMENT_REGISTRY_ADDRESS: 0x9c703A763c81e74aE84DB3a7F6D88E87F0D60d91
+
+      - name: Syntax check autonomous bots
+        run: |
+          node --check agent/agent.js
+          node --check agent/claim.js
+          node --check agent/setup.js
+          node --check agents/x-resolver.js
+          node --check agents/ecosystem-resolver.js
